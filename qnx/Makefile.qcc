@@ -1,0 +1,24 @@
+# Cross-build for QNX SDP 8.0. Requires:  source ~/qnx800/qnxsdp-env.sh
+#   make -f qnx/Makefile.qcc                 # x86_64 (QEMU quickstart image)
+#   make -f qnx/Makefile.qcc ARCH=aarch64le  # Raspberry Pi 5
+# (variant names per SDP 8.0 docs; verify with `qcc -V` once the SDP is installed)
+ARCH ?= x86_64
+QCC  ?= qcc -Vgcc_ntox$(ARCH)
+ifeq ($(ARCH),aarch64le)
+QCC = qcc -Vgcc_ntoaarch64le
+endif
+OUT  ?= build-$(ARCH)
+CFLAGS ?= -Wall -Wextra -O2
+
+all: $(OUT)/pumpd $(OUT)/pumpctl $(OUT)/jitter_probe
+$(OUT):
+	mkdir -p $(OUT)
+$(OUT)/pumpd: qnx/pumpd.c core/pumpcore.c core/pumpcore.h | $(OUT)
+	$(QCC) $(CFLAGS) -o $@ qnx/pumpd.c core/pumpcore.c
+$(OUT)/pumpctl: qnx/pumpctl.c | $(OUT)
+	$(QCC) $(CFLAGS) -o $@ $<
+$(OUT)/jitter_probe: qnx/jitter_probe.c | $(OUT)
+	$(QCC) $(CFLAGS) -o $@ $<
+clean:
+	rm -rf build-*
+.PHONY: all clean
