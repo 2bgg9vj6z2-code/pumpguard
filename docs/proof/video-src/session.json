@@ -1,0 +1,52 @@
+[
+ {
+  "shown": "uname -a",
+  "out": "QNX pumpguard 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64\n",
+  "dur": 0.13477420806884766
+ },
+ {
+  "shown": "cd /tmp && ./pumpd &   # start the resource manager",
+  "out": "     pid tid name                         prio STATE          Blocked                     \n 1138710   1 ./pumpd                       10r RECEIVE        1                           \n 1138710   2 ./pumpd                       10f RECEIVE        2                           \ncrw-rw-rw-  1 root root 0,   1 2026-12-05 05:32 /dev/pump\n",
+  "dur": 1.148252010345459
+ },
+ {
+  "shown": "./pumpctl rate 100",
+  "out": "state=IDLE alarm=NONE rate_mlh=100 pressure_kpa=0 ticks=1107 misses=0 jitter_p50_ns=30000 jitter_p99_ns=320000 jitter_max_ns=4286117\n",
+  "dur": 0.1288466453552246
+ },
+ {
+  "shown": "./pumpctl start",
+  "out": "state=RUNNING alarm=NONE rate_mlh=100 pressure_kpa=0 ticks=1226 misses=0 jitter_p50_ns=30000 jitter_p99_ns=320000 jitter_max_ns=4286117\n",
+  "dur": 0.11995816230773926
+ },
+ {
+  "shown": "sleep 2; ./pumpctl status",
+  "out": "state=RUNNING alarm=NONE rate_mlh=100 pressure_kpa=0 ticks=3255 misses=0 jitter_p50_ns=20000 jitter_p99_ns=320000 jitter_max_ns=4286117\n",
+  "dur": 2.13647198677063
+ },
+ {
+  "shown": "./pumpctl pressure 200; sleep 1; ./pumpctl status   # over-pressure",
+  "out": "state=RUNNING alarm=NONE rate_mlh=100 pressure_kpa=200 ticks=3416 misses=0 jitter_p50_ns=20000 jitter_p99_ns=320000 jitter_max_ns=4286117\nstate=ALARM alarm=OCCLUSION rate_mlh=0 pressure_kpa=200 ticks=4329 misses=0 jitter_p50_ns=20000 jitter_p99_ns=320000 jitter_max_ns=8909832\n",
+  "dur": 1.1712501049041748
+ },
+ {
+  "shown": "./pumpctl clear",
+  "out": "state=IDLE alarm=NONE rate_mlh=0 pressure_kpa=200 ticks=4452 misses=0 jitter_p50_ns=20000 jitter_p99_ns=320000 jitter_max_ns=8909832\n",
+  "dur": 0.12498307228088379
+ },
+ {
+  "shown": "./pumpctl stop",
+  "out": "state=IDLE alarm=NONE rate_mlh=0 pressure_kpa=200 ticks=4575 misses=0 jitter_p50_ns=20000 jitter_p99_ns=320000 jitter_max_ns=8909832\n",
+  "dur": 0.12270832061767578
+ },
+ {
+  "shown": "./jitter_probe -p 1000 -n 3000 > v_idle.csv   # idle, 1 ms period",
+  "out": "3001 v_idle.csv\n",
+  "dur": 3.1430578231811523
+ },
+ {
+  "shown": "./jitter_probe -p 1000 -n 3000 -l 4 > v_load4.csv   # 4 busy threads",
+  "out": "3001 v_load4.csv\n",
+  "dur": 3.1470019817352295
+ }
+]

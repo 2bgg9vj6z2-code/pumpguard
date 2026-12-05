@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
-# DRAFT / UNTESTED: deploy to the QNX 8.0 QEMU quickstart image and run the demo.
-# Prereqs: SDP 8.0 installed (~/qnx800), quickstart image unpacked, `mkqnximage --run` VM up.
-# The QSTI image's ssh user/port are taken from mkqnximage output - set them below.
+# Deploy PumpGuard to the QNX 8.0 x86_64 QEMU image (booted with scripts/start_qemu.sh) and run the demo.
+# Prereqs: SDP 8.0 sourced (`source ~/qnx/qnx800/qnxsdp-env.sh`), image built with
+#   mkqnximage --type=qemu --arch=x86_64 --ssh-ident=~/.ssh/qnx_ed25519.pub --noprompt --build
+# and running (scripts/start_qemu.sh). Logs land in results/.
 set -euo pipefail
-QNX_HOST="${QNX_HOST:-localhost}"; QNX_PORT="${QNX_PORT:-}"; QNX_USER="${QNX_USER:-root}"
-[ -n "$QNX_PORT" ] || { echo "set QNX_PORT/QNX_HOST per the mkqnximage output" >&2; exit 1; }
+cd "$(dirname "$0")/.."
+PORT="${QNX_PORT:-2222}"; KEY="${QNX_KEY:-$HOME/.ssh/qnx_ed25519}"; mkdir -p results
+O=(-i "$KEY" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -o BatchMode=yes -o LogLevel=ERROR)
 make -f qnx/Makefile.qcc
-SSH="ssh -p $QNX_PORT $QNX_USER@$QNX_HOST"; SCP="scp -P $QNX_PORT"
-$SCP build-x86_64/{pumpd,pumpctl,jitter_probe} "$QNX_USER@$QNX_HOST:/tmp/"
-$SSH 'cd /tmp && (slay pumpd || true); ./pumpd & sleep 1; ./pumpctl rate 100; ./pumpctl start; sleep 2; ./pumpctl status; \
-      ./pumpctl pressure 200; sleep 1; ./pumpctl status; ./pumpctl clear; ./jitter_probe -p 1000 -n 10000 > /tmp/qnx_idle.csv; \
-      ./jitter_probe -p 1000 -n 10000 -l 4 > /tmp/qnx_load4.csv'
-$SCP "$QNX_USER@$QNX_HOST:/tmp/qnx_*.csv" results/ 2>/dev/null || { mkdir -p results; $SCP "$QNX_USER@$QNX_HOST:/tmp/qnx_*.csv" results/; }
-python3 host/jitter_report.py qnx_idle=results/qnx_idle.csv qnx_load4=results/qnx_load4.csv
+scp -P "$PORT" "${O[@]}" build-x86_64/{pumpd,pumpctl,jitter_probe} root@localhost:/tmp/
+ssh -p "$PORT" "${O[@]}" root@localhost 'cd /tmp; uname -a; slay pumpd 2>/dev/null; (./pumpd >/tmp/pumpd.log 2>&1 &); sleep 2
+  pidin -p pumpd; ls -l /dev/pump
+  ./pumpctl rate 100; ./pumpctl start; sleep 2; echo "== running"; ./pumpctl status
+  ./pumpctl pressure 200; sleep 1; echo "== after over-pressure (expect ALARM/OCCLUSION, rate 0)"; ./pumpctl status
+  ./pumpctl clear; echo "== after clear"; ./pumpctl status; ./pumpctl stop
+  slay pumpd; ./jitter_probe -p 1000 -n 10000 > qnx_idle.csv; ./jitter_probe -p 1000 -n 10000 -l 4 > qnx_load4.csv' | tee results/qnx_demo.log
+scp -P "$PORT" "${O[@]}" 'root@localhost:/tmp/qnx_*.csv' results/
+python3 host/jitter_report.py qnx_idle=results/qnx_idle.csv qnx_load4=results/qnx_load4.csv | tee results/jitter_summary_qnx.txt

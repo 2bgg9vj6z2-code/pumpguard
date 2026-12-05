@@ -1,0 +1,29 @@
+QNX pumpguard 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+--- pidin
+     pid tid name                         prio STATE          Blocked                     
+  725014   1 ./pumpd                       10r RECEIVE        1                           
+  725014   2 ./pumpd                       10f RECEIVE        2                           
+--- demo
+$ pumpctl rate 100
+state=IDLE alarm=NONE rate_mlh=100 pressure_kpa=0 ticks=8325 misses=0 jitter_p50_ns=30000 jitter_p99_ns=320000 jitter_max_ns=23171088
+hist=2751,1259,601,334,266,190,149,117,84,63,51,64,38,36,39,60,99,183,199,192,164,144,117,119,97,64,32,31,25,20,14,722
+$ pumpctl start
+state=RUNNING alarm=NONE rate_mlh=100 pressure_kpa=0 ticks=8335 misses=0 jitter_p50_ns=30000 jitter_p99_ns=320000 jitter_max_ns=23171088
+hist=2751,1259,602,336,267,191,149,118,84,63,51,64,38,36,39,60,99,183,199,192,165,144,118,119,98,64,32,31,26,20,14,722
+$ pumpctl status
+state=RUNNING alarm=NONE rate_mlh=100 pressure_kpa=0 ticks=10237 misses=0 jitter_p50_ns=30000 jitter_p99_ns=320000 jitter_max_ns=23171088
+hist=3471,1523,715,401,306,241,173,143,98,87,66,76,51,47,46,67,122,218,246,229,211,174,150,138,114,79,43,37,34,23,17,890
+$ pumpctl pressure 200
+state=RUNNING alarm=NONE rate_mlh=100 pressure_kpa=200 ticks=10251 misses=0 jitter_p50_ns=30000 jitter_p99_ns=320000 jitter_max_ns=23171088
+hist=3471,1526,718,401,306,242,173,143,98,87,66,76,51,48,47,67,122,218,247,229,211,175,150,138,115,79,44,37,34,23,17,891
+state=ALARM alarm=OCCLUSION rate_mlh=0 pressure_kpa=200 ticks=11213 misses=0 jitter_p50_ns=30000 jitter_p99_ns=320000 jitter_max_ns=23171088
+hist=3862,1676,769,445,331,263,189,154,110,94,74,82,52,54,50,73,134,237,270,249,218,186,160,144,120,84,47,39,36,25,18,967
+$ pumpctl clear
+state=IDLE alarm=NONE rate_mlh=0 pressure_kpa=200 ticks=11225 misses=0 jitter_p50_ns=30000 jitter_p99_ns=320000 jitter_max_ns=23171088
+hist=3863,1678,770,446,331,264,190,154,110,94,74,83,52,54,50,73,134,237,270,249,218,186,160,144,120,84,47,39,36,25,18,971
+state=IDLE alarm=NONE rate_mlh=0 pressure_kpa=200 ticks=11233 misses=0 jitter_p50_ns=30000 jitter_p99_ns=320000 jitter_max_ns=23171088
+hist=3863,1679,770,447,331,264,190,155,110,96,74,83,52,55,50,73,134,237,270,249,218,186,160,144,120,84,47,39,36,25,18,973
+state=IDLE alarm=NONE rate_mlh=0 pressure_kpa=200 ticks=11243 misses=0 jitter_p50_ns=30000 jitter_p99_ns=320000 jitter_max_ns=23171088
+hist=3863,1681,771,447,331,265,190,156,110,96,74,83,52,55,50,73,134,237,270,249,218,186,161,144,121,84,48,40,37,25,18,973
+state=IDLE alarm=NONE rate_mlh=0 pressure_kpa=200 ticks=11255 misses=0 jitter_p50_ns=30000 jitter_p99_ns=320000 jitter_max_ns=23171088
+hist=3863,1681,771,447,332,265,191,156,110,96,75,83,52,55,50,73,135,237,271,249,218,186,161,144,122,84,48,40,37,25,18,979
